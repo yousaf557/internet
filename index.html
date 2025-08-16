@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DYNAMIC | Modern Speed Test</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --dark: #2d3436;
+            --light: #f5f6fa;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --danger: #d63031;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--light);
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            z-index: -1;
+            animation: rotate 15s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #fff, #a29bfe);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .description {
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .test-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.4);
+            margin-bottom: 2rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .test-btn:hover {
+            background: #5649c4;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.6);
+        }
+
+        .test-btn:active {
+            transform: translateY(1px);
+        }
+
+        .test-btn i {
+            font-size: 1.2rem;
+        }
+
+        .results {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            flex: 1;
+            min-width: 150px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .result-card h3 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            opacity: 0.8;
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-unit {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin: 2rem 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #a18cd1, #fbc2eb);
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .test-status {
+            margin: 1rem 0;
+            font-weight: 500;
+            min-height: 24px;
+        }
+
+        .server-info {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .wave-animation {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1440 320" xmlns="http://www.w3.org/2000/svg"><path fill="rgba(255,255,255,0.1)" d="M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: cover;
+            background-repeat: no-repeat;
+            animation: wave 10s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes wave {
+            0% { background-position-x: 0; }
+            100% { background-position-x: 1440px; }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+                padding: 1.5rem;
+            }
+            
+            .results {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+
+        /* Ping animation */
+        .ping-animation {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: ping 1.5s ease-out infinite;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes ping {
+            0% {
+                transform: scale(0.2);
+                opacity: 0.8;
+            }
+            70% {
+                transform: scale(1);
+                opacity: 0.3;
+            }
+            100% {
+                transform: scale(1.3);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Dynamic Speed Test</h1>
+        <p class="description">Measure your internet connection speed with our advanced testing tool</p>
+        
+        <button class="test-btn" id="startTest">
+            <i class="fas fa-bolt"></i> Start Test
+        </button>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        
+        <div class="test-status" id="testStatus">Ready to test your connection</div>
+        
+        <div class="results">
+            <div class="result-card">
+                <h3>Download</h3>
+                <div class="result-value" id="downloadSpeed">--</div>
+                <div class="result-unit">Mbps</div>
+            </div>
+            
+            <div class="result-card">
+                <h3>Upload</h3>
+                <div class="result-value" id="uploadSpeed">--</div>
+                <div class="result-unit">Mbps</div>
+            </div>
+            
+            <div class="result-card">
+                <h3>Ping</h3>
+                <div class="result-value" id="ping">--</div>
+                <div class="result-unit">ms</div>
+            </div>
+        </div>
+        
+        <div class="server-info" id="serverInfo">Server: Auto-selecting best server...</div>
+    </div>
+    
+    <div class="wave-animation"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const startTestBtn = document.getElementById('startTest');
+            const progressBar = document.getElementById('progressBar');
+            const testStatus = document.getElementById('testStatus');
+            const downloadSpeedEl = document.getElementById('downloadSpeed');
+            const uploadSpeedEl = document.getElementById('uploadSpeed');
+            const pingEl = document.getElementById('ping');
+            const serverInfo = document.getElementById('serverInfo');
+            
+            let testInProgress = false;
+            
+            // Sample servers (in a real app, you'd fetch these from an API)
+            const servers = [
+                { name: "New York", location: "US-East", ping: 0 },
+                { name: "London", location: "Europe", ping: 0 },
+                { name: "Singapore", location: "Asia", ping: 0 }
+            ];
+            
+            // Animation for ping test
+            function createPingAnimation(x, y) {
+                const ping = document.createElement('div');
+                ping.className = 'ping-animation';
+                ping.style.left = `${x}px`;
+                ping.style.top = `${y}px`;
+                document.body.appendChild(ping);
+                
+                setTimeout(() => {
+                    ping.remove();
+                }, 1500);
+            }
+            
+            // Simulate finding the best server
+            function findBestServer() {
+                testStatus.textContent = "Finding optimal server...";
+                progressBar.style.width = "20%";
+                
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        // Simulate ping tests to different servers
+                        servers.forEach(server => {
+                            server.ping = Math.floor(Math.random() * 50) + 10;
+                        });
+                        
+                        // Sort by ping and pick the best
+                        servers.sort((a, b) => a.ping - b.ping);
+                        const bestServer = servers[0];
+                        
+                        serverInfo.textContent = `Server: ${bestServer.name} (${bestServer.location}) - ${bestServer.ping}ms`;
+                        resolve(bestServer);
+                    }, 1500);
+                });
+            }
+            
+            // Download test
+            function runDownloadTest(server) {
+                testStatus.textContent = "Testing download speed...";
+                progressBar.style.width = "40%";
+                
+                return new Promise(resolve => {
+                    const startTime = performance.now();
+                    const fileSize = 10 * 1024 * 1024; // 10MB test file
+                    const dummyUrl = `https://httpbin.org/bytes/${fileSize}?seed=${Date.now()}`;
+                    
+                    fetch(dummyUrl, { cache: "no-store" })
+                        .then(response => {
+                            if (!response.ok) throw new Error("Download failed");
+                            return response.blob();
+                        })
+                        .then(() => {
+                            const endTime = performance.now();
+                            const duration = (endTime - startTime) / 1000; // in seconds
+                            const bitsLoaded = fileSize * 8;
+                            const speedMbps = (bitsLoaded / duration) / 1000000;
+                            
+                            resolve(speedMbps.toFixed(2));
+                        })
+                        .catch(() => {
+                            resolve("Error");
+                        });
+                });
+            }
+            
+            // Upload test
+            function runUploadTest(server) {
+                testStatus.textContent = "Testing upload speed...";
+                progressBar.style.width = "70%";
+                
+                return new Promise(resolve => {
+                    const startTime = performance.now();
+                    const fileSize = 2 * 1024 * 1024; // 2MB test data
+                    const dummyData = new Blob([new Uint8Array(fileSize)], { type: 'application/octet-stream' });
+                    
+                    fetch('https://httpbin.org/post', {
+                        method: 'POST',
+                        body: dummyData,
+                        cache: "no-store"
+                    })
+                    .then(response => {
+                        if (!response.ok) throw new Error("Upload failed");
+                        return response.json();
+                    })
+                    .then(() => {
+                        const endTime = performance.now();
+                        const duration = (endTime - startTime) / 1000; // in seconds
+                        const bitsLoaded = fileSize * 8;
+                        const speedMbps = (bitsLoaded / duration) / 1000000;
+                        
+                        resolve(speedMbps.toFixed(2));
+                    })
+                    .catch(() => {
+                        resolve("Error");
+                    });
+                });
+            }
+            
+            // Complete test
+            async function runSpeedTest() {
+                if (testInProgress) return;
+                testInProgress = true;
+                
+                startTestBtn.disabled = true;
+                startTestBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testing...';
+                
+                // Reset values
+                downloadSpeedEl.textContent = "--";
+                uploadSpeedEl.textContent = "--";
+                pingEl.textContent = "--";
+                
+                try {
+                    // Find best server (with simulated ping)
+                    const bestServer = await findBestServer();
+                    pingEl.textContent = bestServer.ping;
+                    
+                    // Visual ping animation
+                    const rect = pingEl.getBoundingClientRect();
+                    createPingAnimation(rect.left + rect.width/2, rect.top + rect.height/2);
+                    
+                    // Run download test
+                    const downloadSpeed = await runDownloadTest(bestServer);
+                    downloadSpeedEl.textContent = downloadSpeed;
+                    
+                    // Run upload test
+                    const uploadSpeed = await runUploadTest(bestServer);
+                    uploadSpeedEl.textContent = uploadSpeed;
+                    
+                    // Complete
+                    progressBar.style.width = "100%";
+                    testStatus.textContent = "Test completed successfully!";
+                    
+                    // Add celebration effect
+                    if (downloadSpeed > 50 || uploadSpeed > 20) {
+                        document.body.classList.add('celebrate');
+                        setTimeout(() => {
+                            document.body.classList.remove('celebrate');
+                        }, 3000);
+                    }
+                } catch (error) {
+                    testStatus.textContent = "Test failed. Please try again.";
+                    console.error(error);
+                } finally {
+                    startTestBtn.disabled = false;
+                    startTestBtn.innerHTML = '<i class="fas fa-redo"></i> Test Again';
+                    testInProgress = false;
+                    
+                    // Reset progress bar after a delay
+                    setTimeout(() => {
+                        progressBar.style.width = "0%";
+                    }, 2000);
+                }
+            }
+            
+            startTestBtn.addEventListener('click', runSpeedTest);
+        });
+    </script>
+</body>
+</html>
